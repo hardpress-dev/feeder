@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feeder | hardpress.dev</title>
+<meta name="description" content="An open RSS reader with AI-assisted search that teaches you how feeds, agents and source screening work.">
+<meta name="theme-color" content="#ffffff">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap"><a class="brand" href="https://hardpress.dev/">hardpress</a><nav aria-label="Main"><a href="#learn">Learn</a><a href="#setup">Setup</a><button class="btn btn-sm" id="theme" type="button">Dark mode</button></nav></div></header>
+<main class="wrap">
+<div class="hero"><h1>Feeder</h1><p class="lede">Pull your feeds into one clean page, ask questions of them, and practice judging what you read.</p></div>
+
+<form id="q" role="search">
+<input id="query" type="search" placeholder="Search your feeds, e.g. “new AI security guidance”" aria-label="Search query">
+<div class="row"><button class="btn" type="submit">Search</button><button class="btn" id="aiq" type="button">Ask AI to rank</button><button class="btn" id="refresh" type="button">Refresh feeds</button></div>
+</form>
+<p id="status" role="status" aria-live="polite">Loading your feeds…</p>
+<details id="prompt"><summary>Show exactly what was sent to the AI</summary><pre id="promptText"></pre></details>
+<section id="results" aria-label="Results"></section>
+
+<section id="setup"><h2>Setup</h2>
+<details open><summary>Your feeds</summary>
+<p class="note">One per line: <code>Name | https://example.com/feed.xml</code></p>
+<textarea id="feedlist" rows="6" aria-label="Feeds"></textarea>
+<div class="row"><button class="btn btn-sm" id="savefeeds" type="button">Save feeds</button><button class="btn btn-sm" id="resetfeeds" type="button">Reset to defaults</button></div></details>
+<details><summary>Your preferences (used by search and by the AI)</summary>
+<label>Interests <input id="interests" placeholder="ai, cybersecurity, open data"></label>
+<label>Mute words <input id="mute" placeholder="celebrity, sponsored"></label>
+<label>Trusted domains <input id="trusted" placeholder="cisa.gov, ncsc.gov.uk"></label></details>
+<details><summary>Connections and AI</summary>
+<label>CORS proxy <input id="proxy" placeholder="https://your-worker.workers.dev/?url="></label>
+<p class="note">Browsers block most direct feed requests. Feeder tries direct first, then this proxy. The default is a public third-party proxy that sees which feeds you read. Deploy <code>worker/cors-proxy.js</code> to use your own.</p>
+<label>AI provider <select id="provider"><option value="anthropic">Anthropic</option><option value="openai">OpenAI-compatible (incl. local)</option></select></label>
+<label>Model <input id="model"></label>
+<label>Endpoint (OpenAI-compatible only) <input id="endpoint"></label>
+<label>API key <input id="key" type="password" autocomplete="off"></label>
+<label class="check"><input id="remember" type="checkbox"> Remember the key on this device</label>
+<p class="note">Your key stays in your browser and goes only to the provider you chose. Without a key, local search still works.</p></details>
+</section>
+
+<section id="learn"><h2>Learn</h2>
+<details><summary>1. What is an RSS viewer?</summary>
+<p>Many sites publish a small file listing their latest posts. That file is an <strong>RSS</strong> or <strong>Atom</strong> feed. A feed reader fetches those files, reads the list, and shows the posts together, in date order, with no algorithm choosing for you. You decide the sources. That is the whole idea, and it is why feeds are a good foundation for thinking clearly about what you read.</p></details>
+<details><summary>2. How an agent pulls and aggregates for you</summary>
+<p>An “agent” here is just a loop with a clear job. Your preferences define the job. The code does the fetching. The AI helps with the judgment calls. Each step is visible in Feeder so you can see where choices were made.</p>
+<pre><code>1. Preferences   interests, muted words, trusted domains
+2. Pull          fetch every feed on a schedule or on demand
+3. Filter        drop muted topics, remove duplicates
+4. Rank          score by match, freshness, source trust
+5. Explain       say WHY each item was shown
+6. You decide    open it, screen it, or ignore it</code></pre>
+<p>Feeder runs steps 1 to 5 in your browser. Try “Search” for a transparent keyword score, then “Ask AI to rank” and compare the reasons.</p></details>
+<details><summary>3. Screening for reliability</summary>
+<p>Use “Screen this item” on any result. Feeder shows quick signals (secure link, age, byline, whether you trust the domain) and then asks the questions that matter. A common method is SIFT: <strong>S</strong>top, <strong>I</strong>nvestigate the source, <strong>F</strong>ind better coverage, <strong>T</strong>race claims to the original. Signals are clues, never a verdict. A well-formatted page can still be wrong, and a plain one can be right.</p></details>
+<details><summary>4. Thinking critically, objectively and transparently</summary>
+<p><strong>Separate</strong> what happened, what someone claims, and how it is framed. <strong>Look for what is missing</strong>: who isn’t quoted, what number lacks a comparison. <strong>Seek disagreement</strong> on purpose. <strong>Ask who benefits</strong> from you believing it. <strong>Show your work</strong>: note which sources you used and what you could not verify.</p>
+<p>The same rules apply to the AI. It ranks using assumptions you can read in the prompt. It cannot browse or verify, and it can be wrong. Feed text is untrusted input and can contain hidden instructions, which is why Feeder treats it as data and shows the prompt. Read more in our posts on <a href="https://hardpress.dev/blog/prompt-injection-and-agent-security.html">prompt injection</a> and <a href="https://hardpress.dev/blog/context-window-explained.html">context windows</a>.</p></details>
+</section>
+</main>
+<footer><div class="wrap"><span>© 2026 hardpress.dev</span><span class="foot-links"><a href="https://github.com/hardpress-dev/feeder" target="_blank" rel="noopener">GitHub</a><a href="https://hardpress.dev/">hardpress.dev</a></span></div></footer>
+<script src="app.js" defer></script>
+</body></html>
