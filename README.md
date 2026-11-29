@@ -17,7 +17,13 @@ No build step. From this folder:
 Open http://localhost:8000. Edit `DEF` at the top of `app.js` to change the default feeds.
 
 ## Deploy
-Push to `hardpress-dev/feeder`, then Settings > Pages > Deploy from `main` / root. With your custom domain already on the Pages site, the project is served at `https://hardpress.dev/feeder/`. Because that shares an origin with the main site, Feeder namespaces everything it stores in the browser with `feeder:`.
+Push to `hardpress-dev/feeder`, then Settings > Pages > Source: Deploy from a branch > `main` / `/ (root)` > Save. After a minute or two the public URL appears at the top of that page. By default it is:
+
+    https://hardpress-dev.github.io/feeder/
+
+**Optional: your own subdomain.** In the same Pages settings, enter `feeder.hardpress.dev` as the custom domain, and add a DNS `CNAME` record for `feeder` pointing to `hardpress-dev.github.io`. Once GitHub issues the certificate, tick "Enforce HTTPS". Your site will then live at `https://feeder.hardpress.dev/`.
+
+Either way Feeder has its own origin, separate from hardpress.dev, so its stored settings and API key are not readable by scripts on the main site. Everything it stores is still namespaced with `feeder:`. When you deploy the CORS worker, set `ORIGIN` to exactly that origin (for example `https://hardpress-dev.github.io`, with no path).
 
 ## Connections (CORS)
 Browsers block most direct feed requests. Feeder tries a direct request first, then a proxy.
